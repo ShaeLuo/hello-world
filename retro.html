@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Paint</title>
+    <style>
+        @font-face {
+            font-family: 'RetroFont';
+            src: local('Chicago'), local('Monaco');
+            /* Fallback to monospace if retro fonts aren't available */
+            font-family: monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #c0c0c0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'RetroFont', monospace;
+        }
+
+        .paint-window {
+            width: 90%;
+            max-width: 800px;
+            height: 90vh;
+            margin: 20px auto;
+            background-color: #c0c0c0;
+            border: 3px solid #ffffff;
+            border-right-color: #808080;
+            border-bottom-color: #808080;
+            display: flex;
+            flex-direction: column;
+            image-rendering: pixelated;
+        }
+
+        .title-bar {
+            background-color: #000080;
+            color: white;
+            padding: 3px 5px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .toolbar {
+            background-color: #c0c0c0;
+            padding: 4px;
+            border-bottom: 1px solid #808080;
+        }
+
+        .workspace {
+            display: flex;
+            flex-grow: 1;
+            margin: 2px;
+            gap: 2px;
+        }
+
+        .tools-and-colors {
+            width: 64px;
+            background-color: #c0c0c0;
+            border: 1px solid #808080;
+            padding: 2px;
+        }
+
+        .color-palette {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2px;
+        }
+
+        .color-cell {
+            width: 100%;
+            padding-bottom: 100%;
+            border: 1px outset #ffffff;
+            cursor: pointer;
+        }
+
+        .color-cell:active {
+            border-style: inset;
+        }
+
+        .active-colors {
+            display: flex;
+            height: 32px;
+            border: 1px inset #ffffff;
+            padding: 2px;
+            margin-top: 4px;
+        }
+
+        .primary-color, .secondary-color {
+            width: 50%;
+            height: 100%;
+            border: 1px solid #808080;
+        }
+
+        .primary-color {
+            background-color: #000000;
+            border-right: none;
+        }
+
+        .secondary-color {
+            background-color: #ffffff;
+        }
+
+        .canvas-area {
+            flex-grow: 1;
+            background-color: white;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #808080;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .retro-text {
+            font-size: 96px;
+            color: black;
+            text-transform: lowercase;
+            letter-spacing: 2px;
+            font-family: 'RetroFont', monospace;
+            opacity: 0;
+            filter: url(#pixel-filter);
+            image-rendering: pixelated;
+            -webkit-font-smoothing: none;
+            -moz-osx-font-smoothing: none;
+            position: relative;
+        }
+
+        .retro-text span {
+            opacity: 0;
+            display: inline-block;
+            animation: writeChar 0.3s ease forwards;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1em;
+            background-color: black;
+            margin-left: 4px;
+            position: absolute;
+            right: -20px;
+            bottom: 10px;
+            animation: blink 1s step-end infinite;
+            opacity: 0;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes writeChar {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .paint-window {
+                width: 95%;
+                height: 95vh;
+                margin: 10px auto;
+            }
+
+            .retro-text {
+                font-size: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="paint-window">
+        <div class="title-bar">Paint - Untitled</div>
+        <div class="toolbar">File Edit View Image Colors Help</div>
+        <div class="workspace">
+            <div class="tools-and-colors">
+                <div class="color-palette">
+                    <div class="color-grid">
+                        <div class="color-cell" style="background-color: #000000;"></div>
+                        <div class="color-cell" style="background-color: #808080;"></div>
+                        <div class="color-cell" style="background-color: #800000;"></div>
+                        <div class="color-cell" style="background-color: #808000;"></div>
+                        <div class="color-cell" style="background-color: #008000;"></div>
+                        <div class="color-cell" style="background-color: #008080;"></div>
+                        <div class="color-cell" style="background-color: #000080;"></div>
+                        <div class="color-cell" style="background-color: #800080;"></div>
+                        <div class="color-cell" style="background-color: #808040;"></div>
+                        <div class="color-cell" style="background-color: #004040;"></div>
+                        <div class="color-cell" style="background-color: #0080FF;"></div>
+                        <div class="color-cell" style="background-color: #004080;"></div>
+                        <div class="color-cell" style="background-color: #8000FF;"></div>
+                        <div class="color-cell" style="background-color: #804000;"></div>
+                        <div class="color-cell" style="background-color: #FFFFFF;"></div>
+                        <div class="color-cell" style="background-color: #C0C0C0;"></div>
+                        <div class="color-cell" style="background-color: #FF0000;"></div>
+                        <div class="color-cell" style="background-color: #FFFF00;"></div>
+                        <div class="color-cell" style="background-color: #00FF00;"></div>
+                        <div class="color-cell" style="background-color: #00FFFF;"></div>
+                        <div class="color-cell" style="background-color: #0000FF;"></div>
+                        <div class="color-cell" style="background-color: #FF00FF;"></div>
+                        <div class="color-cell" style="background-color: #FFFF80;"></div>
+                        <div class="color-cell" style="background-color: #80FF80;"></div>
+                        <div class="color-cell" style="background-color: #80FFFF;"></div>
+                        <div class="color-cell" style="background-color: #8080FF;"></div>
+                        <div class="color-cell" style="background-color: #FF80FF;"></div>
+                        <div class="color-cell" style="background-color: #FF8040;"></div>
+                    </div>
+                    <div class="active-colors">
+                        <div class="primary-color"></div>
+                        <div class="secondary-color"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="canvas-area">
+                <div class="retro-text">helloworld<div class="cursor"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <svg style="position: absolute; width: 0; height: 0;">
+        <filter id="pixel-filter">
+            <feGaussianBlur stdDeviation="0.5" />
+            <feComponentTransfer>
+                <feFuncR type="discrete" tableValues="0 1"/>
+                <feFuncG type="discrete" tableValues="0 1"/>
+                <feFuncB type="discrete" tableValues="0 1"/>
+            </feComponentTransfer>
+        </filter>
+    </svg>
+
+    <script>
+        window.onload = function() {
+            const text = document.querySelector('.retro-text');
+            const content = 'helloworld';
+            const cursor = document.querySelector('.cursor');
+            text.textContent = '';
+            
+            // Create spans for each character
+            [...content].forEach((char, index) => {
+                const span = document.createElement('span');
+                span.textContent = char;
+                span.style.animationDelay = `${index * 0.2}s`;
+                text.appendChild(span);
+            });
+
+            // Add cursor back after creating spans
+            text.appendChild(cursor);
+
+            // Make the text container visible
+            text.style.opacity = 1;
+            
+            // Show cursor after the last character appears
+            setTimeout(() => {
+                cursor.style.opacity = '1';
+            }, content.length * 200);
+
+            // Add color selection functionality
+            const colorCells = document.querySelectorAll('.color-cell');
+            const primaryColor = document.querySelector('.primary-color');
+            const chars = text.querySelectorAll('span');
+
+            colorCells.forEach(cell => {
+                cell.addEventListener('click', function() {
+                    const color = this.style.backgroundColor;
+                    primaryColor.style.backgroundColor = color;
+                    chars.forEach(char => {
+                        char.style.color = color;
+                    });
+                    cursor.style.backgroundColor = color;
+                });
+            });
+        }
+    </script>
+</body>
+</html>
